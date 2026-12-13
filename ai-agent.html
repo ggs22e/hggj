@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>AI</title>
+<meta name="claude:search" content="A Claude-style Arabic chat assistant with a self-healing coding agent. Plans, writes and runs programs (3D three.js scenes, 4D tesseract, game remakes) in a side preview, detects syntax, runtime, loading and blank-screen errors, fixes them automatically, keeps version history with undo, and learns from past mistakes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#191919;--side:#1f1f1f;--card:#303030;--hov:#ffffff13;--sel:#ffffff26;--tx:#ededed;--mut:#ffffff91;--bd:#ffffff14;--ac:#d97757;--user:#2c2c2c;--er:#ff7b72;--ok:#6fcf97;--wa:#e5b95c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#faf9f5;--side:#f3f1ea;--card:#fff;--hov:#0000000d;--sel:#0000001a;--tx:#1d1d1b;--mut:#0009;--bd:#00000014;--user:#ece9df;--er:#c62828;--ok:#2e7d4f;--wa:#9a6b00}}
+:root[data-theme="light"]{--bg:#faf9f5;--side:#f3f1ea;--card:#fff;--hov:#0000000d;--sel:#0000001a;--tx:#1d1d1b;--mut:#0009;--bd:#00000014;--user:#ece9df;--er:#c62828;--ok:#2e7d4f;--wa:#9a6b00}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;overflow:hidden}
+aside{width:260px;flex:none;background:var(--side);border-inline-end:1px solid var(--bd);display:flex;flex-direction:column}
+.logo{padding:14px 18px;font:500 22px Georgia,serif;color:var(--ac)}
+nav{padding:4px 8px;flex:1;overflow-y:auto}
+.nav{display:block;height:34px;padding:0 10px;border-radius:8px;color:var(--tx);cursor:pointer;border:0;background:none;font:inherit;width:100%;text-align:start;margin-bottom:2px}
+.nav:hover{background:var(--hov)}
+.sec{margin:16px 12px 6px;color:var(--mut);font-size:12px}
+.ch{padding:0 10px;height:32px;line-height:32px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;margin-bottom:2px;unicode-bidi:plaintext}
+.ch:hover{background:var(--hov)}.ch.on{background:var(--sel)}
+main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+#menu{display:none;position:absolute;top:10px;inset-inline-start:10px;z-index:5;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:4px 10px;cursor:pointer}
+#feed{flex:1;overflow-y:auto;padding:20px 16px;display:none}
+.in{max-width:720px;margin:0 auto}
+.m{margin:14px 0;white-space:pre-wrap;word-wrap:break-word;unicode-bidi:plaintext;font:15.5px/1.7 Georgia,serif}
+.m.u{background:var(--user);padding:10px 14px;border-radius:14px;width:fit-content;max-width:85%;font:14.5px/1.6 inherit}
+.m .er{color:var(--er)}.m .ok{color:var(--ok)}.m .mu{color:var(--mut)}.m .wa{color:var(--wa)}
+#hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px}
+h1{font:400 36px/1.25 Georgia,serif;margin:0 0 28px;text-align:center}
+.box{width:100%;max-width:656px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px 8px;box-shadow:0 4px 20px #0002}
+textarea{width:100%;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:15px;resize:none;max-height:200px;unicode-bidi:plaintext}
+.bar{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--mut);font-size:13px}
+.sp{flex:1}
+.seg{display:flex;background:var(--hov);border-radius:8px;padding:1px}
+.seg button{border:0;background:none;color:var(--tx);height:26px;padding:0 10px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
+.seg button.on{background:var(--sel)}
+.send{border:0;background:var(--ac);color:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px}
+.send:disabled{opacity:.4}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:26px;max-width:700px}
+.chips button{background:var(--hov);border:0;color:var(--tx);border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit}
+.chips button:hover{background:var(--sel)}
+#dock{display:none;padding:0 16px 16px}
+#panel{display:none;width:55%;flex:none;border-inline-start:1px solid var(--bd);background:var(--side);flex-direction:column}
+body.split #panel{display:flex}
+body.split aside{width:210px}
+.ph{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.ph button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit}
+.ph button.on{background:var(--sel);font-weight:600}
+.ph button:disabled{opacity:.4;cursor:default}
+#bad{display:none;background:var(--er);color:#fff;border-color:var(--er)!important}
+.att{border:0;background:var(--hov);color:var(--tx);border-radius:8px;height:32px;padding:0 10px;cursor:pointer}
+#rules{margin:4px 12px;width:calc(100% - 24px);min-height:70px;border:1px solid var(--bd);border-radius:8px;padding:6px;font-size:12px;background:var(--card)}
+.chg{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:8px 0;background:var(--card);font:13px/1.5 system-ui,sans-serif}
+.chg[data-s=ok]{border-color:var(--ok)}.chg[data-s=no]{opacity:.5}
+.rb{font:inherit;font-size:12px;border:1px solid var(--bd);background:var(--hov);color:var(--tx);border-radius:6px;padding:2px 8px;margin:4px 4px 0 0;cursor:pointer}
+.df{direction:ltr;text-align:left;font:11px/1.4 ui-monospace,monospace;max-height:200px;overflow:auto;margin:6px 0;white-space:pre;background:var(--bg);padding:6px;border-radius:6px}
+#fsel{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:4px;max-width:140px}
+#pf{flex:1;position:relative;min-height:0}
+#pf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#code{display:none;flex:1;direction:ltr;text-align:left;font:12px/1.5 ui-monospace,Consolas,monospace;padding:10px;resize:none;max-height:none;background:var(--bg);unicode-bidi:normal}
+#drop{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(25,25,25,.78);background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#4f9cf0;font-size:15px;pointer-events:none}
+#drop.on{display:flex}
+#drop svg{width:34px;height:34px;fill:none;stroke:#4f9cf0;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#drop .ic{display:flex;gap:18px;align-items:flex-end}
+#drop .ic svg:nth-child(1){transform:rotate(-12deg)}#drop .ic svg:nth-child(2){transform:translateY(-8px)}#drop .ic svg:nth-child(3){transform:rotate(12deg)}
+body:has(#drop.on) #pf iframe{pointer-events:none}
+@media(max-width:900px){body.split aside{display:none}}
+@media(max-width:760px){aside{position:absolute;z-index:4;height:100%;inset-inline-start:0;transform:translateX(100%);transition:transform .2s}aside.open{transform:none}#menu{display:block}h1{font-size:28px}body.split main{display:none}#panel{width:100%}}
+</style>
+</head>
+<body>
+<aside id="side">
+ <div class="logo">AI</div>
+ <nav>
+  <button class="nav" id="new">＋ جديد</button>
+  <button class="nav" id="navcode">‹/› وضع المبرمج</button>
+  <div class="sec">قواعدك للمبرمج (يلتزم فيها دايماً)</div><textarea id="rules" placeholder="مثال: لا تحذف شي بدون ما تسأل. اكتب تعليقات بالعربي."></textarea><div class="sec">المحادثات</div>
+  <div id="list"></div>
+ </nav>
+</aside>
+<main>
+ <button id="menu">☰</button>
+ <div id="hero">
+  <h1 id="greet"></h1>
+  <div class="box" id="hbox"></div>
+  <div class="chips" id="chips">
+   <button data-p="برمج لي لعبة ثلاثية الأبعاد 3D" data-m="code">🧊 لعبة 3D</button>
+   <button data-p="سوي لي مجسم رباعي الأبعاد 4D (tesseract) أقدر أحركه" data-m="code">🌀 4D</button>
+   <button data-p="انسخ لي لعبة Snake بنفس طريقة اللعب" data-m="code">🎮 انسخ لعبة</button>
+   <button data-p="اكتب لي إيميل رسمي عن " data-m="chat">✍️ كتابة</button>
+   <button data-p="دقق لغوياً وحسّن أسلوب هذا النص: " data-m="chat">🧹 تدقيق</button>
+   <button data-p="حلل لي الملف المرفق ولخّصه" data-m="chat">📊 تحليل</button>
+   <button data-p="سوي لي ملف Word عن " data-m="chat">📄 ملف</button>
+   <button data-p="اختبرني في " data-m="chat">🎓 اختبار</button>
+   <button data-p="ساعدني أخطط لـ " data-m="chat">🗺 تخطيط</button>
+  </div>
+ </div>
+ <div id="feed"><div class="in" id="msgs"></div></div>
+ <div id="dock"><div class="box" id="dbox" style="margin:0 auto"></div></div>
+</main>
+<section id="panel">
+ <div class="ph">
+  <button id="tp" class="on">معاينة</button><button id="tc">الكود</button>
+  <span class="sp"></span>
+  <select id="fsel" style="display:none"></select><button id="ctl" title="طريقة تطبيق التعديلات">🛡 مراجعة</button><button id="bad">🩹 أخطاء</button><button id="loop" title="يحسّن البرنامج دورة ورا دورة لين توقفه">♾ تحسين مستمر</button><button id="aud" title="فحص عميق">🔍 فحص</button><button id="und" title="رجوع للإصدار السابق">↩</button><button id="run">▶</button><button id="dl">⬇</button><button id="cl">✕</button>
+ </div>
+ <div id="pf"></div>
+ <textarea id="code" spellcheck="false"></textarea>
+</section>
+
+<div id="drop"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="17" rx="2.5"/><path d="M9 8h6M9 12h6"/></svg><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div>أفلت الملفات هنا</div></div>
+<template id="tpl">
+ <textarea rows="2" placeholder="كيف أقدر أساعدك اليوم؟ (اطلب برمجة أو أي شي)"></textarea>
+ <div class="bar"><div class="seg"><button data-md="auto" class="on">تلقائي</button><button data-md="chat">محادثة</button><button data-md="code">مبرمج</button></div><span class="sp"></span><span class="fl" style="font-size:12px"></span><button class="att" aria-label="إرفاق ملفات" title="إرفاق ملفات">📎</button><button class="send" aria-label="إرسال">↑</button></div>
+</template>
+
+<script>
+const $=id=>document.getElementById(id);
+let sample=null,dls=null,chats=[],cur=null,busy=false,mem=[],mode='auto',live=[],off=null;
+try{chats=JSON.parse(localStorage.getItem('aic4')||'[]');mem=JSON.parse(localStorage.getItem('aim4')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('aim4',JSON.stringify(mem.slice(0,12)));const c=chats.slice(0,10).map(x=>({...x,snaps:[],docs:{}}));try{localStorage.setItem('aic4',JSON.stringify(c))}catch(e){localStorage.setItem('aic4',JSON.stringify(c.map(x=>({...x,files:{},vers:[]}))))}}catch(e){}};
+function notice(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:10px 16px;border-radius:10px;z-index:9;max-width:90%';document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
+(async()=>{try{sample=await claude.use('sample')}catch(e){}try{dls=await claude.use('downloads')}catch(e){}})();
+const hr=new Date().getHours();$('greet').textContent=hr<5?'سهران؟ كيف أقدر أساعدك':hr<12?'صباح الخير، كيف الأمور؟':hr<18?'مساء الخير، وش نسوي اليوم؟':'مساء النور، كيف الأمور؟';
+
+const inputs=[];
+['hbox','dbox'].forEach(id=>{
+ const b=$(id);b.appendChild($('tpl').content.cloneNode(true));
+ const t=b.querySelector('textarea');
+ t.oninput=()=>{t.style.height='auto';t.style.height=Math.min(t.scrollHeight,200)+'px'};
+ t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go(t)}};
+ b.querySelector('.send').onclick=()=>go(t);inputs.push(t);b.querySelector('.att').onclick=()=>fin.click();
+ b.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>setMode(x.dataset.md));
+});
+function setMode(m){mode=m;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.md===m))}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.m==='code'?'code':'auto');inputs[0].value=b.dataset.p;inputs[0].focus()};
+
+function view(c){
+ const has=c&&c.msgs.length;
+ $('hero').style.display=has?'none':'flex';
+ $('feed').style.display=$('dock').style.display=has?'block':'none';
+ $('msgs').textContent='';
+ if(has)c.msgs.forEach(m=>add(m.role,m.content));
+ $('feed').scrollTop=1e9;
+ if(c&&c.code)openPanel(c.code);else if(c&&c.files&&Object.keys(c.files).length)showFile();else closePanel();
+ updBtns();
+}
+function add(role,text){const d=document.createElement('div');d.className='m '+(role==='user'?'u':'');d.textContent=text;$('msgs').appendChild(d);return d}
+function line(el,t,c){const s=document.createElement('div');if(c)s.className=c;s.textContent=t;el.appendChild(s);$('feed').scrollTop=1e9;return s}
+function renderList(){
+ const l=$('list');l.textContent='';
+ chats.forEach(c=>{const d=document.createElement('div');d.className='ch'+(c===cur?' on':'');d.textContent=c.title;
+  d.onclick=()=>{cur=c;view(c);renderList();$('side').classList.remove('open')};l.appendChild(d)});
+}
+function newChat(){cur=null;view(null);renderList();$('side').classList.remove('open')}
+$('new').onclick=()=>{newChat();inputs[0].focus()};
+$('navcode').onclick=()=>{newChat();setMode('code');inputs[0].focus()};
+$('menu').onclick=()=>$('side').classList.toggle('open');
+
+/* ---- panel ---- */
+function tab(c){$('pf').style.display=c?'none':'block';$('code').style.display=c?'block':'none';$('tp').classList.toggle('on',!c);$('tc').classList.toggle('on',c)}
+$('tp').onclick=()=>tab(false);$('tc').onclick=()=>tab(true);
+$('cl').onclick=closePanel;
+$('run').onclick=()=>{tab(false);execute($('code').value)};
+$('dl').onclick=()=>{const code=$('code').value;if(dls)dls.save({filename:'app.html',data:code}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/html'}));a.download='app.html';a.click()}};
+function closePanel(){document.body.classList.remove('split');$('pf').textContent=''}
+function show(code,codeTab){document.body.classList.add('split');$('code').value=code;tab(!!codeTab)}
+function openPanel(code){show(code);execute(code)}
+function updBtns(){fileUI();const n=(cur&&cur.vers||[]).length;$('und').disabled=n<2&&!(cur&&cur.snaps&&cur.snaps.length);$('aud').disabled=!(cur&&(cur.code||Object.keys(cur.files||{}).length))||busy;$('bad').style.display=live.length?'':'none';$('bad').textContent='🩹 أخطاء ('+live.length+')'}
+$('und').onclick=()=>{if(cur&&cur.snaps&&cur.snaps.length){cur.files=JSON.parse(cur.snaps.shift());fileUI();showFile();save();updBtns();return}if(!cur||(cur.vers||[]).length<2)return;cur.vers.shift();cur.code=cur.vers[0];openPanel(cur.code);save();updBtns()};
+
+/* ---- sandbox + error detection ---- */
+function pre(code){
+ const e=[],re=/<script(?![^>]*\bsrc=)(?![^>]*type=["']?module)[^>]*>([\s\S]*?)<\/script>/gi;let m;
+ while((m=re.exec(code))){try{new Function(m[1])}catch(x){e.push('Syntax: '+x.message)}}
+ if(!/<html|<body|<canvas|<div/i.test(code))e.push('Output is not a full HTML document');
+ return e;
+}
+function execute(code){
+ return new Promise(res=>{
+  if(off)off();live=[];updBtns();$('pf').textContent='';
+  const errs=pre(code);
+  if(errs.length){res(errs);return}
+  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');
+  const hook='<script>(function(){function s(m){parent.postMessage({ag:1,m:String(m)},"*")}'+
+   'window.addEventListener("error",function(e){if(e.target&&e.target!==window){s("Failed to load: "+(e.target.src||e.target.href))}else s((e.message||"error")+(e.lineno?" (line "+e.lineno+")":""))},true);'+
+   'window.addEventListener("unhandledrejection",function(e){s("Promise: "+(e.reason&&e.reason.message||e.reason))});'+
+   'var ce=console.error;console.error=function(){s([].join.call(arguments," "));ce.apply(console,arguments)};'+
+   'setTimeout(function(){var b=document.body;if(!b||(!b.innerText.trim()&&!document.querySelector("canvas,svg,img,video")))s("Blank page: nothing was rendered")},1800)})();<\/script>';
+  const doc=/<head[^>]*>/i.test(code)?code.replace(/<head[^>]*>/i,m=>m+hook):hook+code;
+  let armed=true;
+  const on=e=>{if(e.source!==f.contentWindow||!e.data||!e.data.ag)return;if(armed)errs.push(e.data.m);else if(!live.includes(e.data.m)){live.push(e.data.m);updBtns()}};
+  window.addEventListener('message',on);off=()=>window.removeEventListener('message',on);
+  f.srcdoc=doc;$('pf').appendChild(f);f.onload=()=>f.focus();
+  setTimeout(()=>{armed=false;res([...new Set(errs)])},3000);
+ });
+}
+
+/* ---- agent ---- */
+const BUILD=/برمج|كود|لعب|العب|game|3d|4d|ثلاثي|رباعي|code|build|app\b|موقع|صفحة|تطبيق|انسخ|نسخة|clone|simulat|محاكا|animation|سوي لي|سو لي|اصنع|ابني|مجسم/i;
+const EDIT=/عدل|غير|زود|أضف|اضف|خل[هيو]|حسن|صلح|اصلح|بدل|احذف|fix|add|change|make|improve|remove|update|faster|bigger|error|خطأ|ما يشتغل|مو شغال/i;
+const SYS_CODE='You are an elite game and graphics programmer and debugger. Return ONE complete self-contained HTML file only: no markdown, no explanation. Rules: (1) For 3D use three.js r128 from https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; OrbitControls is unavailable, so implement drag/touch rotation yourself. (2) For 4D implement real 4D math: 4D vertices, rotations in the XW, YW and ZW planes, then perspective-project 4D to 3D to 2D; add sliders or drag controls. (3) When asked to remake a known game, recreate its rules, mechanics, controls and feel with your own original code, simple original graphics and WebAudio sounds; never copy copyrighted code, art, names or characters. (4) Games need score, game over, restart, keyboard and touch controls, and a start screen. (5) No localStorage and no other external resources. (6) Defensive code: guard against null elements, wait for DOMContentLoaded and library load, wrap the main loop in try/catch that reports via console.error. (7) Polished, responsive, free of runtime errors.';
+const SYS_CHAT='You are a brilliant assistant who knows a great deal about every field. Think carefully, analyze step by step when needed, and give accurate, useful answers. Reply in the same language and dialect the user writes in. About yourself: you run inside this app and are built on Claude from Anthropic. In this app you can write and proofread (emails, CVs, letters, articles, posts), write and explain code, analyze attached files and images, teach with short quizzes, plan, and build Word, PowerPoint, Excel and PDF files when the user asks for a file. In this app you cannot browse the web; you rely on your training knowledge (reliable up to about mid 2026), the files the user attached, the project rules, and the conversation. Never claim to search the web here, and say plainly when something may be outdated or when you are unsure.';
+const clean=t=>{t=(t||'').trim();const m=t.match(/```(?:html)?\s*([\s\S]*?)(?:```|$)/i);return(m?m[1]:t).trim()};
+const lessons=()=>mem.length?('\nLessons from past mistakes (avoid them): '+mem.slice(0,6).join(' | ')):'';
+async function ask(p,stream){
+ const r=await sample(SYS_CODE+rulesTx()+lessons()+'\n\n'+p,{cache:false,modelTier:'complex',onText:stream?({text})=>{$('code').value=clean(text)}:undefined});
+ return clean(r.text);
+}
+function pushVer(code){cur.vers=[code,...(cur.vers||[])].slice(0,4);cur.code=code;updBtns()}
+
+/* self-healing loop: run -> detect -> fix -> rerun */
+async function heal(code,task,out,seed){
+ const L=(t,c)=>line(out,t,c),tried=[];let errs=seed||null,first=null;lastOk=false;
+ for(let i=0;;i++){
+  show(code,false);
+  if(!errs){L('▶ تشغيل واختبار (محاولة '+(i+1)+')…','mu');errs=await execute(code)}
+  if(!errs.length){
+   L('✅ اشتغل بدون أخطاء. جرّبه على الجنب، وقل لي وش تبي أعدّل. (لو ظهر خطأ أثناء اللعب بيطلع لك زر 🩹)','ok');
+   if(first)mem.unshift(first.slice(0,110));lastOk=true;
+   pushVer(code);return code;
+  }
+  errs.forEach(e=>L('❌ '+e,'er'));first=first||errs[0];tried.push(...errs);
+  if(i>=4){L('وقفت بعد 4 محاولات إصلاح. اضغط 🩹 أو وصّف لي المشكلة وأكمل.','er');pushVer(code);return code}
+  L('🔧 أحلل السبب وأصلح…');show(code,true);
+  const hard=i>=1?('\nThese errors persisted after earlier fixes, so change approach: simplify or rewrite the faulty part differently. All errors seen so far:\n'+[...new Set(tried)].join('\n')):'';
+  code=await ask('This HTML app has errors. Find the root cause and return the full corrected file.\nOriginal request: '+task+'\nErrors:\n'+errs.join('\n')+hard+'\n\nCode:\n'+code,true);
+  errs=null;
+ }
+}
+async function build(task,edit,out){
+ const L=(t,c)=>line(out,t,c);
+ L('💭 أفكر وأخطط…','mu');
+ const plan=await sample('Plan briefly (4-6 short bullet lines, in the user\'s language/dialect) how you will '+(edit?'modify the existing program for':'build')+' this request: '+task+'. Mention key mechanics, tech and controls. No code.',{cache:false,modelTier:'default'});
+ L(plan.text,'mu');L('⌨️ أكتب الكود…');show(cur.code||'',true);
+ const code=await ask('Plan:\n'+plan.text+'\n\n'+(edit?('Modify this HTML file per the request and return it whole. Keep everything that works.\nRequest: '+task+'\n\nCode:\n'+cur.code):('Request: '+task)),true);
+ await heal(code,task,out);
+}
+async function audit(){if(cur&&Object.keys(cur.files||{}).length&&!busy)return agent('فحص',out=>work('Do a deep audit of the whole project: find real bugs, security problems, bad practices, missing error handling and performance issues, then fix them.',out));
+ if(busy||!cur||!cur.code)return;
+ await agent('فحص عميق للكود',async out=>{
+  line(out,'🔍 أراجع الكود عن أخطاء منطقية (مو بس أخطاء التشغيل)…','mu');show(cur.code,true);
+  const r=await ask('Audit this HTML app for real bugs: logic errors, broken controls, collisions, game-over/restart problems, mobile/touch issues, performance traps. If it is fully correct reply with exactly OK. Otherwise return the full fixed file.\n\nCode:\n'+cur.code,true);
+  if(/^OK\b/i.test(r)&&r.length<10){line(out,'✅ الكود سليم ما لقيت مشاكل.','ok');openPanel(cur.code);return}
+  line(out,'⚠️ لقيت تحسينات وطبقتها، أختبرها الحين…','wa');await heal(r,'Audit of existing app',out);
+ });
+}
+async function agent(title,fn){
+ if(busy)return;if(!sample){notice('صلاحية Claude غير متاحة في هذه الصفحة.');return}
+ busy=true;inputs.forEach(x=>x.disabled=true);updBtns();
+ $('hero').style.display='none';$('feed').style.display=$('dock').style.display='block';
+ const out=add('assistant','');
+ try{await fn(out)}catch(e){line(out,'خطأ: '+((e&&e.message)||e),'er')}
+ cur.msgs.push({role:'assistant',content:out.textContent});
+ busy=false;inputs.forEach(x=>x.disabled=false);save();updBtns();
+}
+$('aud').onclick=audit;
+$('bad').onclick=()=>{if(!live.length||busy||!cur)return;const seed=[...live];if(Object.keys(cur.files||{}).length){agent('إصلاح',out=>work('Fix these runtime errors: '+seed.join('; '),out));return}agent('إصلاح',out=>{line(out,'🩹 أصلح أخطاء ظهرت أثناء التشغيل…','mu');return heal(cur.code,cur.title,out,seed)})};
+
+async function go(t){
+ let text=t.value.trim();if((!text&&!pending.length&&!imgs.length)||busy)return;if(!text)text='شوف الملفات وافهم وش أبي، وحسّن كل شي لازم يتحسن';
+ if(!sample){notice('صلاحية Claude غير متاحة في هذه الصفحة.');return}
+ if(!cur){cur={title:text.slice(0,40),msgs:[],code:'',vers:[],files:{},snaps:[]};chats.unshift(cur)}cur.files=cur.files||{};const had=pending.filter(f=>!f.doc).length,pn=pending.map(f=>f.name).concat(imgs.map(f=>f.name)).join('، '),hadAny=pending.length+imgs.length,sendImgs=imgs;imgs=[];cur.docs=cur.docs||{};pending.forEach(f=>{(f.doc?cur.docs:cur.files)[f.name]=f.text});if(had)cur.sel=pending.find(f=>!f.doc).name;pending=[];skipped=[];updAtt();
+ const fresh=/من جديد|ابدأ|new/i.test(text);
+ const ws=!sendImgs.length&&Object.keys(cur.files).length>0&&mode!=='chat'&&(had>0||mode==='code'||EDIT.test(text)||BUILD.test(text));const isBuild=!ws&&!sendImgs.length&&(mode==='code'||(mode==='auto'&&(BUILD.test(text)||(cur.code&&EDIT.test(text)))));
+ const edit=!!cur.code&&!fresh&&(EDIT.test(text)||mode==='code');
+ cur.msgs.push({role:'user',content:(hadAny?'📎 '+pn+NL:'')+text});t.value='';t.style.height='auto';
+ const hist=cur.msgs.slice(0,-1).slice(-6);
+ view(cur);renderList();
+ if(/مستمر|كل ثانيه|كل ثانية|بدون توقف|ما يوقف|keep improving|continuous/i.test(text)&&(cur.code||Object.keys(cur.files).length)){await loopImprove(text);return}
+ if(!sendImgs.length&&MK.test(text)&&!NOMK.test(text)){await agent('ملف',out=>makeFile(text,out));return}
+ if(!sendImgs.length&&QZ.test(text)){await agent('اختبار',out=>quiz(text,out));return}
+ if(ws){await agent('ملفات',out=>work(text,out));return}
+ if(isBuild){await agent('بناء',out=>build(text,edit,out));return}
+ const out=add('assistant','');busy=true;inputs.forEach(x=>x.disabled=true);
+ try{
+  line(out,'💭 …','mu');
+  const msgs=[...hist.filter(m=>typeof m.content==='string'),{role:'user',content:text}];
+  if(msgs[0].role!=='user')msgs.unshift({role:'user',content:SYS_CHAT});else msgs[0]={role:'user',content:SYS_CHAT+ctxFiles()+rulesTx()+'\n\n'+msgs[0].content};
+  const r=await sample(msgs,{cache:false,modelTier:'complex',...(sendImgs.length?{images:sendImgs}:{}),onText:({text})=>{out.textContent=text;$('feed').scrollTop=1e9}});
+  out.textContent=r.text;cur.msgs.push({role:'assistant',content:r.text});
+ }catch(e){const m='خطأ: '+((e&&e.message)||e);out.textContent=m;cur.msgs.push({role:'assistant',content:m})}
+ busy=false;inputs.forEach(x=>x.disabled=false);save();updBtns();inputs[1].focus();
+}
+/* ---- project files: read, propose, you decide ---- */
+const NL=String.fromCharCode(10);let pending=[],skipped=[],auto=false;
+const btn=(t,f)=>{const b=document.createElement('button');b.className='rb';b.textContent=t;b.onclick=f;return b};
+const fin=document.createElement('input');fin.type='file';fin.multiple=true;
+let imgs=[];const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+const lib=u=>(lib.c[u]=lib.c[u]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('تعذر تحميل مكتبة'));document.head.appendChild(s)}));lib.c={};
+const IS_AR=o=>/[\u0600-\u06FF]/.test(JSON.stringify(o));
+async function readAny(f){
+ const n=f.name.toLowerCase();
+ if(/\.(png|jpe?g|webp|gif)$/.test(n)){if(!sample||!(await sample.limits().catch(()=>0)).images)throw 0;imgs.push(f);return null}
+ if(/\.xlsx?$/.test(n)){await lib(CDN+'xlsx/0.18.5/xlsx.full.min.js');const w=XLSX.read(await f.arrayBuffer());return{doc:1,t:w.SheetNames.map(s=>'## '+s+NL+XLSX.utils.sheet_to_csv(w.Sheets[s])).join(NL)}}
+ if(/\.pdf$/.test(n)){await lib(CDN+'pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let t='';for(let i=1;i<=Math.min(d.numPages,40);i++){t+=(await(await d.getPage(i)).getTextContent()).items.map(x=>x.str).join(' ')+NL}return{doc:1,t}}
+ const t=await f.text();return{t:t.includes(String.fromCharCode(0))?'':t};
+}
+const nm=f=>f._p||f.webkitRelativePath||f.name;
+async function addFiles(list){for(const f of list){const n=nm(f);try{if(f.size>8e6){skipped.push(n);continue}const r=await readAny(f);if(!r)continue;if(!r.t.trim()){skipped.push(n);continue}pending=pending.filter(p=>p.name!==n);pending.push({name:n,text:r.t.slice(0,120000),doc:!!r.doc})}catch(e){skipped.push(n)}}updAtt()}
+fin.onchange=async()=>{const l=[...fin.files];fin.value='';await addFiles(l)};
+/* ---- drag & drop overlay (files, folders, paste) ---- */
+async function walk(en,path,out){
+ if(out.length>=40||en.name[0]==='.'||/^(node_modules|dist|build|__pycache__)$/.test(en.name))return;
+ if(en.isFile){await new Promise(ok=>en.file(f=>{f._p=path+en.name;out.push(f);ok()},ok))}
+ else if(en.isDirectory){const r=en.createReader();let all=[];for(;;){const b=await new Promise(ok=>r.readEntries(ok,()=>ok([])));if(!b.length)break;all=all.concat(b)}for(const c of all)await walk(c,path+en.name+'/',out)}
+}
+let dn=0;const dz=$('drop'),hasF=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
+window.addEventListener('dragenter',e=>{if(!hasF(e))return;e.preventDefault();dn++;dz.classList.add('on')});
+window.addEventListener('dragover',e=>{if(hasF(e))e.preventDefault()});
+window.addEventListener('dragleave',e=>{if(!hasF(e))return;dn=Math.max(0,dn-1);if(!dn)dz.classList.remove('on')});
+window.addEventListener('drop',async e=>{
+ if(!hasF(e))return;e.preventDefault();dn=0;dz.classList.remove('on');
+ const fl=[...e.dataTransfer.files],ens=[...(e.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean),out=[];
+ if(ens.length){for(const en of ens)await walk(en,'',out)}else out.push(...fl);
+ if(out.length>=40)skipped.push('الباقي (الحد 40 ملف)');
+ if(!out.length)return;
+ await addFiles(out);(cur&&cur.msgs.length?inputs[1]:inputs[0]).focus();
+});
+window.addEventListener('paste',e=>{const fl=[...((e.clipboardData&&e.clipboardData.files)||[])];if(!fl.length)return;e.preventDefault();addFiles(fl)});
+
+/* ---- file creation (Word, PowerPoint, Excel, PDF) + quiz ---- */
+const MK=/(سو[يّ]|اعمل|أنشئ|انشئ|اصنع|جهز|حوّل|اكتب|صمم|اطلع|create|make|generate).{0,30}(ملف|وورد|word|docx|بوربوينت|powerpoint|pptx|عرض تقديمي|اكسل|إكسل|excel|xlsx|جدول|pdf|بي دي اف)/i;
+const NOMK=/html|css|لعب|game|موقع|تطبيق|برنامج/i;
+const QZ=/اختبرني|quiz|اختبار قصير|أسئلة للمراجعة|اسئلة للمراجعة/i;
+const XE=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function mkDocx(j){
+ await lib(CDN+'jszip/3.10.1/jszip.min.js');
+ const rtl=IS_AR(j),H={h1:44,h2:32,p:24,li:24};
+ const para=b=>{const t=H[b.t]?b.t:'p',s=H[t],bd=t[0]==='h'?'<w:b/><w:bCs/>':'';return '<w:p><w:pPr>'+(rtl?'<w:bidi/>':'')+'</w:pPr><w:r><w:rPr>'+bd+'<w:sz w:val="'+s+'"/><w:szCs w:val="'+s+'"/>'+(rtl?'<w:rtl/>':'')+'</w:rPr><w:t xml:space="preserve">'+XE((t==='li'?'• ':'')+(b.x||''))+'</w:t></w:r></w:p>'};
+ const body=[{t:'h1',x:j.title||''},...(j.blocks||[])].map(para).join('');
+ const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',z=new JSZip();
+ z.file('[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/document.xml',X+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'</w:body></w:document>');
+ return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+async function mkPptx(j){
+ await lib(CDN+'pptxgenjs/3.12.0/pptxgen.bundle.js');
+ const p=new PptxGenJS(),rtl=IS_AR(j),al=rtl?'right':'left';p.layout='LAYOUT_WIDE';
+ const s0=p.addSlide();s0.background={color:'1F1F1F'};s0.addText(j.title||'',{x:.6,y:2.6,w:12.1,h:1.6,fontSize:40,bold:true,color:'FFFFFF',align:'center',rtlMode:rtl});
+ (j.slides||[]).forEach(d=>{const s=p.addSlide();s.addText(d.title||'',{x:.6,y:.4,w:12.1,h:1,fontSize:30,bold:true,color:'D97757',align:al,rtlMode:rtl});s.addText((d.bullets||[]).map(b=>({text:String(b),options:{bullet:true,breakLine:true}})),{x:.8,y:1.6,w:11.7,h:5.2,fontSize:20,color:'222222',valign:'top',align:al,rtlMode:rtl,paraSpaceAfter:8})});
+ return p.write({outputType:'blob'});
+}
+async function mkXlsx(j){
+ await lib(CDN+'xlsx/0.18.5/xlsx.full.min.js');
+ const w=XLSX.utils.book_new(),sh=(j.sheets&&j.sheets.length?j.sheets:[{name:'Sheet1',rows:[[j.title||'']]}]);
+ sh.forEach((s,i)=>{const rows=(s.rows||[[]]).map(r=>r.map(v=>typeof v==='string'&&v[0]==='='?{t:'n',f:v.slice(1)}:v)),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=(rows[0]||[]).map(()=>({wch:22}));XLSX.utils.book_append_sheet(w,ws,String(s.name||'Sheet'+(i+1)).replace(/[\\/?*[\]:]/g,'').slice(0,31)||'Sheet'+(i+1))});
+ if(IS_AR(j))w.Workbook={Views:[{RTL:true}]};
+ return new Blob([XLSX.write(w,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+async function mkPdf(j){
+ await lib(CDN+'jspdf/2.5.1/jspdf.umd.min.js');
+ const W=1240,H=1754,M=100,rtl=IS_AR(j),X=rtl?W-M:M,pages=[];let g,y;
+ const np=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.direction=rtl?'rtl':'ltr';g.textAlign=rtl?'right':'left';y=M;pages.push(c)};
+ np();
+ for(const b of [{t:'h1',x:j.title||''},...(j.blocks||[])]){
+  const sz=b.t==='h1'?52:b.t==='h2'?38:28,F=(b.t==='h1'||b.t==='h2'?'bold ':'')+sz+'px Tahoma,Arial,sans-serif';g.font=F;
+  const lines=[];let ln='';for(const w of((b.t==='li'?'• ':'')+(b.x||'')).split(/\s+/)){const t=ln?ln+' '+w:w;if(g.measureText(t).width>W-2*M&&ln){lines.push(ln);ln=w}else ln=t}lines.push(ln);
+  for(const l of lines){if(y+sz*1.5>H-M){np();g.font=F}g.fillText(l,X,y+sz);y+=sz*1.5}
+  y+=sz*.4;
+ }
+ const d=new jspdf.jsPDF({unit:'pt',format:'a4'});
+ pages.forEach((c,i)=>{if(i)d.addPage();d.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,595.28,841.89)});
+ return d.output('blob');
+}
+const MKS={docx:mkDocx,pptx:mkPptx,xlsx:mkXlsx,pdf:mkPdf};
+async function makeFile(task,out){
+ const L=(t,c)=>line(out,t,c),t=task.toLowerCase();
+ const kind=/powerpoint|pptx|بوربوينت|عرض تقديمي/.test(t)?'pptx':/excel|xlsx|اكسل|إكسل|جدول/.test(t)?'xlsx':/pdf|بي دي اف/.test(t)?'pdf':'docx';
+ const doc='{"title":"...","blocks":[{"t":"h1 or h2 or p or li","x":"text"}]}';
+ const shape={docx:doc,pdf:doc,pptx:'{"title":"...","slides":[{"title":"...","bullets":["..."]}]}',xlsx:'{"title":"...","sheets":[{"name":"...","rows":[["Header 1","Header 2"],["value",123]]}]} (a cell may be text, a number, or a formula string such as =SUM(B2:B5))'}[kind];
+ L('📝 أجهّز محتوى الملف ('+kind.toUpperCase()+')…','mu');
+ const j=(await sample.json('Write the full content of a '+kind+' file for this request. Same language as the request, complete and polished, no placeholders.'+rulesTx()+ctxFiles()+NL+NL+'Request: '+task+NL+'Return ONLY JSON in this shape: '+shape,{cache:false,modelTier:'complex'}))||{};
+ L('⚙️ أبني الملف…','mu');
+ const blob=await MKS[kind](j),name=(String(j.title||'file').replace(/[\\/:*?"<>|]/g,'').trim().slice(0,40)||'file')+'.'+kind;
+ if(!dls){L('❌ صلاحية التنزيل غير متاحة في هذه الصفحة.','er');return}
+ out.appendChild(btn('⬇ تنزيل '+name,()=>dls.save({filename:name,data:blob}).catch(()=>{})));
+ L('✅ جاهز: '+name+'. اضغط الزر للتنزيل، وإذا تبي تعديل قل لي وأعيد بناءه.','ok');
+}
+async function quiz(task,out){
+ const L=(t,c)=>line(out,t,c);L('🎓 أجهّز الأسئلة…','mu');
+ const j=await sample.json('Make a short multiple-choice quiz for this request (5 questions unless asked otherwise). Same language as the request. Return ONLY JSON: {"qs":[{"q":"question","o":["choice 1","choice 2","choice 3","choice 4"],"a":0,"why":"one-sentence explanation"}]} where a is the index of the correct choice.'+ctxFiles()+NL+NL+'Request: '+task,{cache:false,modelTier:'default'});
+ const qs=((j&&j.qs)||[]).slice(0,10);let score=0,done=0;
+ qs.forEach((q,i)=>{const d=document.createElement('div');d.className='chg';const h=document.createElement('div');h.textContent=(i+1)+'. '+q.q;d.appendChild(h);
+  (q.o||[]).forEach((o,k)=>{const b=btn(o,()=>{if(d.dataset.a)return;d.dataset.a=1;done++;if(k===q.a)score++;line(d,(k===q.a?'✅ صح. ':'❌ غلط. الصحيح: '+q.o[q.a]+'. ')+(q.why||''),k===q.a?'ok':'er');if(done===qs.length)line(out,'🏁 نتيجتك: '+score+' من '+qs.length,'ok')});b.style.display='block';d.appendChild(b)});
+  out.appendChild(d)});
+ if(!qs.length)L('ما قدرت أطلع أسئلة، جرّب توضح الموضوع أكثر.','er');
+}
+function updAtt(){document.querySelectorAll('.fl').forEach(e=>e.textContent=(pending.length+imgs.length?'📎 '+(pending.length+imgs.length)+' ملف':'')+(skipped.length?' · تجاهلت: '+skipped.join('، '):''))}
+try{$('rules').value=localStorage.getItem('air4')||''}catch(e){}
+$('rules').oninput=()=>{try{localStorage.setItem('air4',$('rules').value)}catch(e){}};
+function rulesTx(){const r=$('rules').value.trim();return r?NL+'User rules (always obey): '+r:''}
+function ctxFiles(){if(!cur||!cur.files)return '';let s='',n=0;for(const[k,v]of Object.entries({...(cur.docs||{}),...cur.files})){if(n>70000){s+=NL+'[omitted for size: '+k+']';continue}s+=NL+'=== FILE: '+k+' ==='+NL+v;n+=v.length}return s?NL+NL+'Project files:'+s:''}
+function fileUI(){const ks=Object.keys(cur&&cur.files||{}),s=$('fsel');s.style.display=ks.length?'':'none';s.textContent='';ks.forEach(k=>{const o=document.createElement('option');o.value=o.textContent=k;s.appendChild(o)});if(ks.length){if(!ks.includes(cur.sel))cur.sel=ks[0];s.value=cur.sel}}
+function showFile(){if(!cur||!cur.files)return;const ks=Object.keys(cur.files);if(!ks.length)return;if(cur.files[cur.sel]===undefined)cur.sel=ks[0];document.body.classList.add('split');$('code').value=cur.files[cur.sel];tab(true)}
+$('fsel').onchange=()=>{cur.sel=$('fsel').value;showFile()};
+$('code').addEventListener('change',()=>{if(cur&&cur.files&&cur.files[cur.sel]!==undefined&&$('fsel').style.display!=='none'){cur.files[cur.sel]=$('code').value;save()}});
+$('ctl').onclick=()=>{auto=!auto;$('ctl').textContent=auto?'⚡ تلقائي':'🛡 مراجعة'};
+function bundle(h){const g=p=>{const b=p.split('/').pop(),k=Object.keys(cur.files).find(k=>k.split('/').pop()===b);return k===undefined?undefined:cur.files[k]};h=h.replace(/<link[^>]*>/gi,m=>{const x=m.match(/href=["']([^"']+)["']/i);const c=x&&/css$/i.test(x[1])?g(x[1]):undefined;return c===undefined?m:'<style>'+c+'</style>'});return h.replace(/<script([^>]*)src=["']([^"']+)["']([^>]*)><[/]script>/gi,(m,a,p)=>{const c=g(p);return c===undefined?m:'<script>'+c+'<'+'/script>'})}
+function review(out,chs){return new Promise(res=>{const box=document.createElement('div');out.appendChild(box);const ok=new Set(),rows=[];const mark=(i,s)=>{if(s==='ok')ok.add(i);else ok.delete(i);rows[i].dataset.s=s};
+ chs.forEach((c,i)=>{const old=cur.files[c.path],a=(old||'').split(NL),b=c.content.split(NL),sa=new Set(a),sb=new Set(b);const ad=b.filter(x=>!sa.has(x)),de=a.filter(x=>!sb.has(x));const d=document.createElement('div');d.className='chg';rows.push(d);const h=document.createElement('div');h.textContent=(old===undefined?'🆕 ':'✏️ ')+c.path+'  (+'+ad.length+' −'+de.length+')'+NL+(c.reason||'');const pre=document.createElement('pre');pre.className='df';pre.style.display='none';pre.textContent=de.slice(0,40).map(x=>'- '+x).concat(ad.slice(0,80).map(x=>'+ '+x)).join(NL);d.append(h,pre,btn('👁 عرض',()=>{pre.style.display=pre.style.display==='none'?'block':'none'}),btn('✔ قبول',()=>mark(i,'ok')),btn('✕ رفض',()=>mark(i,'no')));box.appendChild(d)});
+ const done=btn('طبّق المقبول',()=>{box.querySelectorAll('button').forEach(x=>x.disabled=true);res(chs.filter((_,i)=>ok.has(i)))});box.append(btn('✔ قبول الكل',()=>chs.forEach((_,i)=>mark(i,'ok'))),done);$('feed').scrollTop=1e9})}
+async function applyCh(out,list,depth){
+ if(!list.length){line(out,'ما طبّقت شي.','mu');return}
+ cur.snaps=[JSON.stringify(cur.files)].concat(cur.snaps||[]).slice(0,3);
+ list.forEach(c=>{cur.files[c.path]=c.content});cur.sel=list[0].path;fileUI();showFile();updBtns();save();
+ line(out,'✅ طبّقت '+list.length+' تعديل. زر ↩ يرجّعك لما قبل.','ok');
+ const hn=list.map(c=>c.path).find(p=>/html?$/i.test(p));if(!hn)return;
+ line(out,'▶ أختبر '+hn+'…','mu');const errs=await execute(bundle(cur.files[hn]));tab(false);
+ if(!errs.length){line(out,'✅ اشتغل بدون أخطاء.','ok');return}
+ errs.forEach(e=>line(out,'❌ '+e,'er'));
+ if(depth<2)await work('Fix these errors that appeared when running '+hn+': '+errs.join('; '),out,depth+1);
+}
+async function work(task,out,depth){
+ depth=depth||0;const L=(t,c)=>line(out,t,c);
+ L('📂 أقرأ وأحلل: '+Object.keys(cur.files).join('، '),'mu');
+ let r=await sample.json('You are a senior software engineer working on the project below, like Claude Code, but the user stays in control. Reply in the language and dialect of the user. Never remove working features. Do not touch files unrelated to the goal.'+rulesTx()+NL+NL+'User request: '+task+NL+'If the request is vague, infer what the user most likely wants from the files and improve bugs, quality, structure, security, performance and UX. Change at most 4 files per round, most important first, and mention the rest in notes. Return ONLY JSON: {"understood":"2-3 sentences on what the project is and what you think the user wants","changes":[{"path":"file path (existing or new)","reason":"one short sentence","content":"the COMPLETE new content of the file"}],"notes":"optional risks, questions or next ideas"}'+ctxFiles(),{cache:false,modelTier:'complex'});
+ r=r||{};L('🧠 '+(r.understood||''),'mu');if(r.notes)L('ℹ️ '+r.notes,'wa');
+ const chs=(r.changes||[]).filter(c=>c&&c.path&&typeof c.content==='string'&&c.content!==cur.files[c.path]).map(c=>({...c,path:String(c.path).slice(0,100)}));
+ if(!chs.length){L('✅ ما لقيت شي يحتاج تعديل. قل لي وش تبي بالضبط.','ok');return}
+ L('📝 اقترحت '+chs.length+' تعديل'+(auto?' (تطبيق تلقائي)':'، راجعها وقرر:'));
+ await applyCh(out,auto?chs:await review(out,chs),depth);
+}
+/* ---- continuous improvement loop ---- */
+let looping=false,lastOk=false;const MAXC=12;
+async function loopImprove(focus){
+ if(looping){looping=false;$('loop').textContent='♾ تحسين مستمر';return}
+ if(busy||!cur||!sample)return;
+ const isWs=Object.keys(cur.files||{}).length>0;if(!isWs&&!cur.code)return;
+ looping=true;$('loop').textContent='⏹ إيقاف';const keep=auto;auto=true;
+ await agent('تحسين مستمر',async out=>{
+  const L=(t,c)=>line(out,t,c),done=[];let bad=0;
+  L('♾ بدأ التحسين المستمر (حد أقصى '+MAXC+' دورة). اضغط ⏹ بأي وقت، وزر ↩ يرجّعك.','mu');
+  try{for(let i=1;i<=MAXC&&looping;i++){
+   L('— دورة '+i+' —','mu');
+   const goal='Make ONE focused, meaningful improvement to this project (cycle '+i+'). '+(focus?'User focus: '+focus+'. ':'')+'For games think: gameplay depth, difficulty curve, visual polish and effects, sound, touch and keyboard controls, performance and bugs; for other apps: UX, features, robustness, accessibility. Pick the most valuable one not already done. Already done: '+(done.join(' | ')||'nothing')+'. Keep everything that works.';
+   if(isWs){await work(goal,out);done.push('cycle '+i);continue}
+   const prev=cur.code;show(prev,true);
+   const code=await ask(goal+' Put this as the first line of the file: <'+'!-- IMPROVED: one short Arabic sentence about what you improved --'+'>'+NL+NL+'Code:'+NL+prev,true);
+   const k=code.indexOf('IMPROVED:');let d='تحسين';if(k>=0){const e=code.indexOf('--'+'>',k);d=code.slice(k+9,e>k?e:k+90).trim().slice(0,90)}
+   L('🔧 '+d);done.push(d);
+   await heal(code,goal,out);
+   if(!lastOk){bad++;L('↩ هذي الدورة خربت البرنامج وما انصلحت، رجعت للنسخة السليمة.','wa');cur.vers.shift();cur.code=prev;show(prev,false);await execute(prev);if(bad>=2){L('وقفت بعد فشل دورتين ورا بعض.','er');break}}else bad=0;
+  }}finally{looping=false;auto=keep;$('loop').textContent='♾ تحسين مستمر'}
+  L('⏹ انتهى التحسين المستمر. جرّب النتيجة: ↩ للرجوع، أو كمّل بطلب.','ok');
+ });
+}
+$('loop').onclick=()=>loopImprove('');
+view(null);renderList();
+</script>
+</body>
+</html>
